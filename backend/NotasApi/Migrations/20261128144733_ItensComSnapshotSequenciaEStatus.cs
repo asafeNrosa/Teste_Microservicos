@@ -61,6 +61,13 @@ namespace NotasApi.Migrations
                 table: "NotasFiscais",
                 type: "datetime2",
                 nullable: true);
+
+            // Ajuste manual: se já existem notas, a sequência começa depois do maior número atual,
+            // senão a próxima nota repetiria um número e violaria o índice único.
+            migrationBuilder.Sql(@"
+DECLARE @proximo int = (SELECT ISNULL(MAX(NumSequencial), 0) + 1 FROM NotasFiscais);
+DECLARE @sql nvarchar(200) = N'ALTER SEQUENCE SeqNumeroNota RESTART WITH ' + CAST(@proximo AS nvarchar(20));
+EXEC sp_executesql @sql;");
         }
 
         /// <inheritdoc />
@@ -77,9 +84,6 @@ namespace NotasApi.Migrations
             migrationBuilder.DropColumn(
                 name: "DataFechamento",
                 table: "NotasFiscais");
-
-            migrationBuilder.DropSequence(
-                name: "SeqNumeroNota");
 
             migrationBuilder.AlterColumn<string>(
                 name: "ProdutoCodigo",
@@ -107,6 +111,10 @@ namespace NotasApi.Migrations
                 oldClrType: typeof(int),
                 oldType: "int",
                 oldDefaultValueSql: "NEXT VALUE FOR SeqNumeroNota");
+
+            // Ajuste manual: a sequência só pode ser removida depois do default que a usa.
+            migrationBuilder.DropSequence(
+                name: "SeqNumeroNota");
         }
     }
 }

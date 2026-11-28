@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Json;
-using AutoMapper;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using NotasApi.DTOs;
@@ -14,9 +13,11 @@ namespace NotasApi.Tests;
 public class MapeamentoTests
 {
     [Fact]
-    public void Configuracao_do_AutoMapper_e_valida()
+    public void Item_mapeado_preserva_o_ProdutoId()
     {
-        new MapperConfiguration(c => c.AddProfile<MappingProfile>()).AssertConfigurationIsValid();
+        // O bug original: o ProdutoId do item saía como 0 e o estoque nunca baixava.
+        var dto = new ItemNota { Id = 1, ProdutoId = 42, ProdutoCodigo = "P", ProdutoDescricao = "D", Quantidade = 3 }.ParaDto();
+        Assert.Equal(42, dto.ProdutoId);
     }
 }
 

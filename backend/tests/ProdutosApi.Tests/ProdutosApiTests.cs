@@ -1,8 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
-using AutoMapper;
 using ProdutosApi.DTOs;
 using ProdutosApi.Mappings;
+using ProdutosApi.Models;
 using Testes.Comum;
 
 namespace ProdutosApi.Tests;
@@ -10,10 +10,17 @@ namespace ProdutosApi.Tests;
 public class MapeamentoTests
 {
     [Fact]
-    public void Configuracao_do_AutoMapper_e_valida()
+    public void Atualizar_nao_altera_campos_do_servidor()
     {
-        // Falha se algum campo de destino ficar sem origem (o tipo de erro que zerava o ProdutoId).
-        new MapperConfiguration(c => c.AddProfile<MappingProfile>()).AssertConfigurationIsValid();
+        var criadoEm = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var produto = new Produto { Id = 7, Codigo = "A", Descricao = "B", Saldo = 1, DataCriacao = criadoEm };
+
+        new ProdutoInputDto { Codigo = "X", Descricao = "Y", Saldo = 9 }.AplicarEm(produto);
+
+        Assert.Equal(7, produto.Id);
+        Assert.Equal(criadoEm, produto.DataCriacao);
+        Assert.True(produto.Ativo);
+        Assert.Equal(("X", "Y", 9), (produto.Codigo, produto.Descricao, produto.Saldo));
     }
 }
 

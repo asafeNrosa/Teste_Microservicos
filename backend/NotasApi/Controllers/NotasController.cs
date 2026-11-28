@@ -1,9 +1,9 @@
-﻿using AutoMapper;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NotasApi.Data;
 using NotasApi.DTOs;
+using NotasApi.Mappings;
 using NotasApi.Models;
 using NotasApi.Services;
 
@@ -14,7 +14,6 @@ namespace NotasApi.Controllers;
 [Authorize]
 public class NotasController(
     NotasContext context,
-    IMapper mapper,
     IProdutosService produtos,
     ILogger<NotasController> logger) : ControllerBase
 {
@@ -27,7 +26,7 @@ public class NotasController(
             .OrderByDescending(n => n.NumSequencial)
             .ToListAsync();
 
-        return mapper.Map<List<NotaDto>>(notas);
+        return notas.Select(n => n.ParaDto()).ToList();
     }
 
     [HttpGet("{id:int}")]
@@ -37,7 +36,7 @@ public class NotasController(
         if (nota is null)
             return NotaNaoEncontrada();
 
-        return mapper.Map<NotaDto>(nota);
+        return nota.ParaDto();
     }
 
     /// <summary>Cria uma nota vazia. O número vem da SEQUENCE do banco, nunca do cliente.</summary>
@@ -48,7 +47,7 @@ public class NotasController(
         context.NotasFiscais.Add(nota);
         await context.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(GetById), new { id = nota.Id }, mapper.Map<NotaDto>(nota));
+        return CreatedAtAction(nameof(GetById), new { id = nota.Id }, nota.ParaDto());
     }
 
     /// <summary>
@@ -95,7 +94,7 @@ public class NotasController(
         }
 
         await context.SaveChangesAsync(ct);
-        return mapper.Map<NotaDto>(nota);
+        return nota.ParaDto();
     }
 
     [HttpDelete("{id:int}/itens/{itemId:int}")]
@@ -114,7 +113,7 @@ public class NotasController(
 
         nota.Itens.Remove(item);
         await context.SaveChangesAsync();
-        return mapper.Map<NotaDto>(nota);
+        return nota.ParaDto();
     }
 
     /// <summary>
@@ -173,7 +172,7 @@ public class NotasController(
         }
 
         var fechada = await CarregarNota(id, rastrear: false);
-        return mapper.Map<NotaDto>(fechada!);
+        return fechada!.ParaDto();
     }
 
     private async Task Compensar(int notaId, List<ItemNota> baixados)

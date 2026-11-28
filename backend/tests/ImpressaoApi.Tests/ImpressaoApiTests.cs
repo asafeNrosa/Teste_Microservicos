@@ -1,9 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text;
-using AutoMapper;
 using ImpressaoApi.DTOs;
-using ImpressaoApi.Mappings;
 using ImpressaoApi.Pdf;
 using Microsoft.Extensions.DependencyInjection;
 using QuestPDF.Infrastructure;
@@ -13,12 +11,6 @@ namespace ImpressaoApi.Tests;
 
 public class MapeamentoEPdfTests
 {
-    [Fact]
-    public void Configuracao_do_AutoMapper_e_valida()
-    {
-        new MapperConfiguration(c => c.AddProfile<MappingProfile>()).AssertConfigurationIsValid();
-    }
-
     [Fact]
     public void Gera_um_pdf_valido()
     {

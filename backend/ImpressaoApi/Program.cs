@@ -22,8 +22,8 @@ builder.Services
     })
     .AddHttpMessageHandler<AuthForwardHandler>();
 
-builder.Services.AddAutoMapper(typeof(Program).Assembly);
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new UtcDateTimeJsonConverter()));
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddInfraestruturaComum();

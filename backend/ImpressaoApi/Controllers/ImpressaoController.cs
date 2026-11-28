@@ -1,7 +1,7 @@
 ﻿using System.Net;
-using AutoMapper;
 using ImpressaoApi.Data;
 using ImpressaoApi.DTOs;
+using ImpressaoApi.Mappings;
 using ImpressaoApi.Models;
 using ImpressaoApi.Pdf;
 using Microsoft.AspNetCore.Authorization;
@@ -15,7 +15,6 @@ namespace ImpressaoApi.Controllers;
 [Authorize]
 public class ImpressaoController(
     ImpressaoContext context,
-    IMapper mapper,
     IHttpClientFactory httpClientFactory) : ControllerBase
 {
     /// <summary>Histórico de impressões (auditoria). Somente leitura.</summary>
@@ -23,7 +22,7 @@ public class ImpressaoController(
     public async Task<ActionResult<List<ImpressaoLogDto>>> GetAll()
     {
         var logs = await context.ImpressaoLogs.AsNoTracking().OrderByDescending(l => l.DataImpressao).ToListAsync();
-        return mapper.Map<List<ImpressaoLogDto>>(logs);
+        return logs.Select(l => l.ParaDto()).ToList();
     }
 
     /// <summary>

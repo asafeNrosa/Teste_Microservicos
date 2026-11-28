@@ -1,9 +1,9 @@
-﻿using AutoMapper;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ProdutosApi.Data;
 using ProdutosApi.DTOs;
+using ProdutosApi.Mappings;
 using ProdutosApi.Models;
 
 namespace ProdutosApi.Controllers;
@@ -11,13 +11,13 @@ namespace ProdutosApi.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [Authorize]
-public class ProdutosController(ProdutosContext context, IMapper mapper) : ControllerBase
+public class ProdutosController(ProdutosContext context) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<List<ProdutoDto>>> GetAll()
     {
         var produtos = await context.Produtos.AsNoTracking().OrderBy(p => p.Codigo).ToListAsync();
-        return mapper.Map<List<ProdutoDto>>(produtos);
+        return produtos.Select(p => p.ParaDto()).ToList();
     }
 
     [HttpGet("{id:int}")]
@@ -27,7 +27,7 @@ public class ProdutosController(ProdutosContext context, IMapper mapper) : Contr
         if (produto is null)
             return Problem(statusCode: StatusCodes.Status404NotFound, title: "Produto não encontrado.");
 
-        return mapper.Map<ProdutoDto>(produto);
+        return produto.ParaDto();
     }
 
     [HttpPost]
@@ -37,11 +37,11 @@ public class ProdutosController(ProdutosContext context, IMapper mapper) : Contr
         if (await context.Produtos.AnyAsync(p => p.Codigo == dto.Codigo))
             return Problem(statusCode: StatusCodes.Status409Conflict, title: "Já existe um produto com este código.");
 
-        var produto = mapper.Map<Produto>(dto);
+        var produto = dto.ParaEntidade();
         context.Produtos.Add(produto);
         await context.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(GetById), new { id = produto.Id }, mapper.Map<ProdutoDto>(produto));
+        return CreatedAtAction(nameof(GetById), new { id = produto.Id }, produto.ParaDto());
     }
 
     [HttpPut("{id:int}")]
@@ -55,10 +55,10 @@ public class ProdutosController(ProdutosContext context, IMapper mapper) : Contr
         if (await context.Produtos.AnyAsync(p => p.Codigo == dto.Codigo && p.Id != id))
             return Problem(statusCode: StatusCodes.Status409Conflict, title: "Já existe um produto com este código.");
 
-        mapper.Map(dto, produto);
+        dto.AplicarEm(produto);
         await context.SaveChangesAsync();
 
-        return mapper.Map<ProdutoDto>(produto);
+        return produto.ParaDto();
     }
 
     /// <summary>Exclusão lógica: o produto fica inativo e some das listagens.</summary>
