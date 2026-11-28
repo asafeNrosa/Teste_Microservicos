@@ -25,6 +25,7 @@ jobs:
       - name: Gerar migrations
         working-directory: backend
         run: |
+          dotnet restore NotasProdutos.slnx
           dotnet ef migrations add ProdutoAtivoLimitesESaldoNaoNegativo --project ProdutosApi
           dotnet ef migrations add ItensComSnapshotSequenciaEStatus --project NotasApi
           echo "ImpressaoApi:" && dotnet ef migrations has-pending-model-changes --project ImpressaoApi
