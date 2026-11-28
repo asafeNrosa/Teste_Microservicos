@@ -30,16 +30,23 @@ namespace ProdutosApi.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("Ativo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
                     b.Property<string>("Codigo")
                         .IsRequired()
-                        .HasColumnType("nvarchar(450)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<DateTime>("DataCriacao")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Descricao")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<int>("Saldo")
                         .HasColumnType("int");
@@ -47,9 +54,13 @@ namespace ProdutosApi.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("Codigo")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[Ativo] = 1");
 
-                    b.ToTable("Produtos");
+                    b.ToTable("Produtos", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Produtos_Saldo", "[Saldo] >= 0");
+                        });
                 });
 #pragma warning restore 612, 618
         }

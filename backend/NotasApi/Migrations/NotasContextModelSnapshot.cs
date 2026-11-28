@@ -22,33 +22,9 @@ namespace NotasApi.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("NotasApi.Models.NotaFiscal", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+            modelBuilder.HasSequence<int>("SeqNumeroNota");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<DateTime>("DataCriacao")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("NumSequencial")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("NumSequencial")
-                        .IsUnique();
-
-                    b.ToTable("NotasFiscais");
-                });
-
-            modelBuilder.Entity("NotasApi.Models.NotasProdutos", b =>
+            modelBuilder.Entity("NotasApi.Models.ItemNota", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -61,7 +37,16 @@ namespace NotasApi.Migrations
 
                     b.Property<string>("ProdutoCodigo")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("ProdutoDescricao")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("ProdutoId")
+                        .HasColumnType("int");
 
                     b.Property<int>("Quantidade")
                         .HasColumnType("int");
@@ -70,13 +55,45 @@ namespace NotasApi.Migrations
 
                     b.HasIndex("NotaId");
 
-                    b.ToTable("NotasProdutos");
+                    b.ToTable("NotasProdutos", (string)null);
                 });
 
-            modelBuilder.Entity("NotasApi.Models.NotasProdutos", b =>
+            modelBuilder.Entity("NotasApi.Models.NotaFiscal", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("DataCriacao")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DataFechamento")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("NumSequencial")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValueSql("NEXT VALUE FOR SeqNumeroNota");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NumSequencial")
+                        .IsUnique();
+
+                    b.ToTable("NotasFiscais", (string)null);
+                });
+
+            modelBuilder.Entity("NotasApi.Models.ItemNota", b =>
                 {
                     b.HasOne("NotasApi.Models.NotaFiscal", "Nota")
-                        .WithMany("Produtos")
+                        .WithMany("Itens")
                         .HasForeignKey("NotaId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -86,7 +103,7 @@ namespace NotasApi.Migrations
 
             modelBuilder.Entity("NotasApi.Models.NotaFiscal", b =>
                 {
-                    b.Navigation("Produtos");
+                    b.Navigation("Itens");
                 });
 #pragma warning restore 612, 618
         }
