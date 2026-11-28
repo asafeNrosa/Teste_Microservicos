@@ -6,6 +6,16 @@ Sistema de emissão de notas com controle de estoque, dividido em microsserviço
 
 O projeto começou como um teste técnico e passou por uma revisão completa: foram encontrados e corrigidos 23 problemas, de regra de negócio a segurança, e tudo agora roda com um comando e é verificado automaticamente a cada push.
 
+## Telas
+
+| Pedido | Notas |
+| --- | --- |
+| ![Montagem de um pedido](docs/imagens/pedido.png) | ![Lista de notas com itens](docs/imagens/notas.png) |
+| **Produtos** | **Início** |
+| ![Cadastro de produtos](docs/imagens/produtos.png) | ![Tela inicial](docs/imagens/inicio.png) |
+
+As capturas foram geradas automaticamente pelo teste de interface (Playwright) com o sistema rodando no Docker. Veja também um [exemplo de nota em PDF](docs/imagens/exemplo-nota.pdf).
+
 ## Arquitetura
 
 ```mermaid
