@@ -1,0 +1,22 @@
+.border-dashed {
+  border: 2px dashed #ccc;
+}
+
+.table th {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.card-header {
+  font-size: 1.1rem;
+}
+
+input[type=number] {
+  text-align: center;
+}
+
+
+.table-hover tbody tr:hover {
+  background-color: #f1f8ff;
+}

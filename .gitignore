@@ -361,3 +361,9 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Projeto
+.env
+dist/
+.angular/
+e2e/node_modules/
+e2e/resultados/

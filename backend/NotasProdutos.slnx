@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="Gateway/Gateway.csproj" />
+    <Project Path="ImpressaoApi/ImpressaoApi.csproj" />
+    <Project Path="NotasApi/NotasApi.csproj" />
+    <Project Path="ProdutosApi/ProdutosApi.csproj" />
+    <Project Path="Shared/Shared.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ImpressaoApi.Tests/ImpressaoApi.Tests.csproj" />
+    <Project Path="tests/NotasApi.Tests/NotasApi.Tests.csproj" />
+    <Project Path="tests/ProdutosApi.Tests/ProdutosApi.Tests.csproj" />
+  </Folder>
+</Solution>

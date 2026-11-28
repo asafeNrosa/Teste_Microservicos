@@ -1,6 +1,0 @@
-@NotasApi_HostAddress = http://localhost:5019
-
-GET {{NotasApi_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###

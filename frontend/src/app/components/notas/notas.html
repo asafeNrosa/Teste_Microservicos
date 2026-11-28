@@ -1,0 +1,33 @@
+<div class="container">
+  <h2>Notas Fiscais</h2>
+  <p>Histórico e impressão de notas fiscais</p>
+
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Número</th>
+        <th>Status</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let nota of notas">
+        <td>{{ nota.numSequencial }}</td>
+        <td>
+          <span [ngClass]="{'status-fechada': nota.status === 'Fechada', 'status-aberta': nota.status === 'Aberta'}">
+            {{ nota.status }}
+          </span>
+        </td>
+        <td>
+          <button (click)="imprimirNota(nota)" class="btn-imprimir">
+            Imprimir PDF
+          </button>
+        </td>
+      </tr>
+
+      <tr *ngIf="notas.length === 0">
+        <td colspan="3">Nenhuma nota encontrada.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

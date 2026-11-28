@@ -1,0 +1,38 @@
+# Temporário: gera as migrations com a ferramenta oficial (dotnet ef) e faz commit no branch.
+name: Gerar migrations
+
+on:
+  push:
+    branches: [melhorias-completas]
+    paths: ['.github/gerar-migrations.txt']
+
+permissions:
+  contents: write
+
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Instalar dotnet-ef
+        run: dotnet tool install --global dotnet-ef --version 10.0.5
+
+      - name: Gerar migrations
+        working-directory: backend
+        run: |
+          dotnet ef migrations add ProdutoAtivoLimitesESaldoNaoNegativo --project ProdutosApi
+          dotnet ef migrations add ItensComSnapshotSequenciaEStatus --project NotasApi
+          echo "ImpressaoApi:" && dotnet ef migrations has-pending-model-changes --project ImpressaoApi
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898315+github-actions[bot]@users.noreply.github.com"
+          git add backend/ProdutosApi/Migrations backend/NotasApi/Migrations
+          git commit -m "Gera migrations com dotnet ef"
+          git push
