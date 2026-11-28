@@ -1,4 +1,5 @@
 export const environment = {
-    production: false,
-    apiUrl: 'http://localhost:5000'
+  production: true,
+  // O Angular roda no navegador: este é o endereço do Gateway visto pelo navegador.
+  apiUrl: 'http://localhost:5000',
 };

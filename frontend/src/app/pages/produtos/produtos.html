@@ -1,0 +1,114 @@
+<div class="container pb-5">
+  <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4">
+    <h2 class="titulo-pagina"><i class="bi bi-box-seam me-2"></i>Produtos</h2>
+    <div class="d-flex gap-2">
+      <input type="search" class="form-control" placeholder="Buscar por código ou descrição"
+             [value]="busca()" (input)="busca.set($any($event.target).value)" aria-label="Buscar produto" />
+      <button type="button" class="btn btn-success text-nowrap" (click)="novo()">
+        <i class="bi bi-plus-lg me-1"></i>Novo produto
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Código</th>
+            <th>Descrição</th>
+            <th class="text-end">Estoque</th>
+            <th>Cadastrado em</th>
+            <th class="text-end">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (carregando()) {
+            <tr><td colspan="5" class="text-center py-4"><span class="spinner-border spinner-border-sm me-2"></span>Carregando...</td></tr>
+          } @else {
+            @for (p of filtrados(); track p.id) {
+              <tr>
+                <td><span class="badge text-bg-secondary">{{ p.codigo }}</span></td>
+                <td>{{ p.descricao }}</td>
+                <td class="text-end fw-semibold" [class.text-danger]="p.saldo <= 0">{{ p.saldo }}</td>
+                <td class="text-muted small">{{ p.dataCriacao | date: 'dd/MM/yyyy HH:mm' }}</td>
+                <td class="text-end text-nowrap">
+                  <button type="button" class="btn btn-outline-primary btn-sm me-2" (click)="editar(p)">
+                    <i class="bi bi-pencil me-1"></i>Editar
+                  </button>
+                  <button type="button" class="btn btn-outline-danger btn-sm" (click)="paraExcluir.set(p)">
+                    <i class="bi bi-trash me-1"></i>Excluir
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="text-center text-muted py-4">
+                  {{ busca() ? 'Nenhum produto encontrado para a busca.' : 'Nenhum produto cadastrado.' }}
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+@if (editandoId() !== null) {
+  <div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+        <div class="modal-header">
+          <h5 class="modal-title">{{ editandoId() ? 'Editar produto' : 'Novo produto' }}</h5>
+          <button type="button" class="btn-close" aria-label="Fechar" (click)="cancelar()"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label" for="codigo">Código</label>
+            <input id="codigo" class="form-control" formControlName="codigo" placeholder="Ex.: PROD-001" [class.is-invalid]="invalido('codigo')" />
+            <div class="invalid-feedback">Informe um código de até 50 caracteres.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="descricao">Descrição</label>
+            <input id="descricao" class="form-control" formControlName="descricao" [class.is-invalid]="invalido('descricao')" />
+            <div class="invalid-feedback">Informe uma descrição de até 200 caracteres.</div>
+          </div>
+          <div>
+            <label class="form-label" for="saldo">Saldo em estoque</label>
+            <input id="saldo" type="number" min="0" class="form-control" formControlName="saldo" [class.is-invalid]="invalido('saldo')" />
+            <div class="invalid-feedback">O saldo não pode ser negativo.</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="cancelar()">Cancelar</button>
+          <button type="submit" class="btn btn-primary" [disabled]="salvando()">
+            @if (salvando()) { <span class="spinner-border spinner-border-sm me-2"></span> }
+            Salvar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (paraExcluir(); as produto) {
+  <div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Excluir produto</h5>
+          <button type="button" class="btn-close" aria-label="Fechar" (click)="paraExcluir.set(null)"></button>
+        </div>
+        <div class="modal-body">
+          Excluir <strong>{{ produto.codigo }}</strong> ({{ produto.descricao }})? Ele deixa de aparecer nas listas,
+          mas as notas já emitidas continuam com os dados dele.
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="paraExcluir.set(null)">Cancelar</button>
+          <button type="button" class="btn btn-danger" (click)="confirmarExclusao()">Excluir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

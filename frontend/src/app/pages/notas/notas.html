@@ -1,0 +1,90 @@
+<div class="container pb-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="titulo-pagina"><i class="bi bi-receipt me-2"></i>Notas fiscais</h2>
+    <a routerLink="/pedido" class="btn btn-primary"><i class="bi bi-cart-plus me-1"></i>Pedido</a>
+  </div>
+
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th style="width: 40px"></th>
+            <th>Número</th>
+            <th>Criada em</th>
+            <th>Fechada em</th>
+            <th class="text-end">Unidades</th>
+            <th>Status</th>
+            <th class="text-end">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (carregando()) {
+            <tr><td colspan="7" class="text-center py-4"><span class="spinner-border spinner-border-sm me-2"></span>Carregando...</td></tr>
+          } @else {
+            @for (nota of notas(); track nota.id) {
+              <tr>
+                <td>
+                  <button type="button" class="btn btn-link btn-sm p-0" (click)="alternar(nota)"
+                          [attr.aria-label]="'Ver itens da nota ' + nota.numSequencial" [attr.aria-expanded]="expandida() === nota.id">
+                    <i class="bi" [class.bi-chevron-right]="expandida() !== nota.id" [class.bi-chevron-down]="expandida() === nota.id"></i>
+                  </button>
+                </td>
+                <td class="fw-semibold">{{ nota.numSequencial }}</td>
+                <td>{{ nota.dataCriacao | date: 'dd/MM/yyyy HH:mm' }}</td>
+                <td>{{ nota.dataFechamento ? (nota.dataFechamento | date: 'dd/MM/yyyy HH:mm') : '—' }}</td>
+                <td class="text-end">{{ unidades(nota) }}</td>
+                <td>
+                  <span class="badge" [class.text-bg-success]="nota.status === 'Aberta'" [class.text-bg-secondary]="nota.status === 'Fechada'">
+                    {{ nota.status }}
+                  </span>
+                </td>
+                <td class="text-end text-nowrap">
+                  @if (nota.status === 'Aberta') {
+                    <a class="btn btn-outline-primary btn-sm me-2" [routerLink]="['/pedido', nota.id]">
+                      <i class="bi bi-pencil me-1"></i>Continuar
+                    </a>
+                    <button type="button" class="btn btn-primary btn-sm" (click)="fechar(nota)"
+                            [disabled]="processando() === nota.id || !nota.itens.length">
+                      <i class="bi bi-check2-circle me-1"></i>Fechar
+                    </button>
+                  } @else {
+                    <button type="button" class="btn btn-outline-dark btn-sm" (click)="imprimir(nota)" [disabled]="processando() === nota.id">
+                      @if (processando() === nota.id) {
+                        <span class="spinner-border spinner-border-sm me-1"></span>
+                      } @else {
+                        <i class="bi bi-printer me-1"></i>
+                      }
+                      Imprimir PDF
+                    </button>
+                  }
+                </td>
+              </tr>
+              @if (expandida() === nota.id) {
+                <tr class="table-light">
+                  <td></td>
+                  <td colspan="6">
+                    @if (nota.itens.length) {
+                      <ul class="list-unstyled mb-0 small">
+                        @for (item of nota.itens; track item.id) {
+                          <li>
+                            <span class="badge text-bg-light border me-1">{{ item.produtoCodigo }}</span>
+                            {{ item.produtoDescricao }} · <strong>{{ item.quantidade }}</strong> un.
+                          </li>
+                        }
+                      </ul>
+                    } @else {
+                      <span class="text-muted small">Nota sem itens.</span>
+                    }
+                  </td>
+                </tr>
+              }
+            } @empty {
+              <tr><td colspan="7" class="text-center text-muted py-4">Nenhuma nota cadastrada.</td></tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

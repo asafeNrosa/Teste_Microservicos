@@ -1,1 +1,28 @@
-<router-outlet></router-outlet>
+@if (auth.logado()) {
+  <nav class="navbar navbar-expand navbar-dark bg-dark mb-4">
+    <div class="container">
+      <a class="navbar-brand fw-semibold" routerLink="/"><i class="bi bi-receipt-cutoff me-2"></i>Notas e Produtos</a>
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/produtos" routerLinkActive="active">Produtos</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/pedido" routerLinkActive="active">Pedido</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/notas" routerLinkActive="active">Notas</a>
+        </li>
+      </ul>
+      <span class="navbar-text me-3 d-none d-md-inline"><i class="bi bi-person-circle me-1"></i>{{ auth.usuario() }}</span>
+      <button type="button" class="btn btn-outline-light btn-sm" (click)="auth.logout()">
+        <i class="bi bi-box-arrow-right me-1"></i>Sair
+      </button>
+    </div>
+  </nav>
+}
+
+<main>
+  <router-outlet />
+</main>
+
+<app-toasts />
