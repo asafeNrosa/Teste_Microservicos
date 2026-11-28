@@ -1,0 +1,32 @@
+# Temporário: sobe o sistema, roda o teste de interface e salva as capturas em docs/imagens.
+name: Capturas de tela
+on:
+  push:
+    branches: [melhorias-completas]
+    paths: ['.github/capturas.txt']
+permissions:
+  contents: write
+jobs:
+  capturas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env && docker compose up -d --build
+      - run: bash e2e/api.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - working-directory: e2e
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          node ui.mjs
+      - name: Commit das capturas
+        run: |
+          mkdir -p docs/imagens
+          cp e2e/resultados/*.png e2e/resultados/nota-pela-interface.pdf docs/imagens/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898315+github-actions[bot]@users.noreply.github.com"
+          git add docs/imagens
+          git commit -m "Adiciona capturas de tela geradas pelo teste de interface"
+          git push
